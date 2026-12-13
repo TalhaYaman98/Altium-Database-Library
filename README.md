@@ -53,7 +53,8 @@ cannot be edited at that time. Therefore:
 
 - Edits are made in the **Admin** folder. Do **not** load the files in the Admin folder into Altium.
 - Altium uses only the copy in the **User** folder.
-- The **⇨ Transfer to user folder** button in the application copies the library files from Admin to User.
+- While it is running, the application copies the files changed in Admin to User **automatically**.
+  The **⇨ Transfer to user folder** button does the same by hand.
 
 ---
 
@@ -102,6 +103,7 @@ The application needs no installer and **does not require administrator rights**
    automatically. Otherwise type the path or pick it with the **…** button. The chosen paths are remembered.
 6. Press **⇨ Transfer to user folder** once. The DbLib files in the repository contain the paths of the
    computer the library was first created on; the transfer corrects them for your User folder.
+   After this first transfer, changes are transferred automatically.
 
 ---
 
@@ -126,30 +128,77 @@ The application needs no installer and **does not require administrator rights**
 ### Daily workflow
 
 1. Add / edit / delete parts in the application (it works in the Admin folder and takes a backup before every operation).
-2. Close Altium, or remove the libraries in use from Altium.
-3. Press **⇨ Transfer to user folder**.
+2. The change is transferred to the User folder by itself within 5-10 seconds.
+3. If Altium is using the file, the transfer waits. Close Altium, or remove the library in use from Altium;
+   the transfer then runs by itself.
 4. Open Altium; the changes are visible. (If Altium stayed open, refresh the library in the Components panel.)
+
+### Automatic transfer
+
+The application checks the Admin folder every 5 seconds while it is open and transfers only the files that changed.
+The box to the right of the tabs shows the status:
+
+| Box | Meaning |
+|---|---|
+| ✓ **Last transfer: date time** (green) | The User folder is up to date. |
+| ⚠ **Transfer pending: …** (amber) | Admin has changed but the files are not transferred yet. If a file is open in another program its name is shown; hover over the box for details. |
+| ✗ (red) | The User folder was not found or could not be checked. |
+
+![Transfer pending](docs/images/auto_wait_en.png)
+
+- To pause it, for example while experimenting, untick **Category → Automatic transfer (admin → user)**.
+  The box keeps showing that a transfer is pending.
+- A change made directly in the User folder is overwritten the next time the same file changes in Admin. Always edit in Admin,
+  and do not keep your own files in the User folder.
+- `aktarim.json` in the User folder stores the state of the last transfer. It can be deleted safely.
 
 ### What does the transfer do?
 
 ![Transfer confirmation](docs/images/transfer_en.png)
 
 - It copies the `*.xls` and `*.DbLib` files from Admin, plus the `*.SchLib` and `*.PcbLib` files in `Lib\`, to User.
-  Before starting it lists the files to copy and how many will be overwritten, and asks for confirmation.
+  The button copies all of them, after listing the files and asking for confirmation; the automatic transfer copies only the changed ones.
 - It corrects the full paths inside the DbLibs so they point to the User folder; this way Altium never locks the Admin files.
 - It does **not** copy the `Backup`, `History` and `Scripts` folders or the history file.
-- If one of the files in the User folder is open (locked) in Altium, it says so and **changes no files**; no half copy is left behind.
-- It does **not delete** files that exist in User but have no counterpart in Admin; it only lists them.
+- If one of the files to be replaced is open (locked) in Altium, it says so and **changes no files**.
+- **User is kept identical to Admin:** files that exist in User but not in Admin are removed. They are not deleted permanently;
+  they are moved to `Altium_Lib_Admin\Backup\<date>_user_fazla\`. If the User folder already contains such files the first time,
+  the application lists them and asks for confirmation once; after that, new extra files are removed automatically.
+  `History` folders and temporary or system files are left alone.
 
 ### Tabs
 
 #### Library
 
-![Library tab](docs/images/library_en.png)
+Read-only viewer for the library files. First choose the **file type**, then the file in the list on the left:
 
-Shows the parts of a category as a table (read-only), with search and a symbol / footprint preview (2D / 3D).
-You can hide columns and reorder them by dragging; with **Columns → Change column order…** you can also change
-the column order in the Excel file. Double-clicking a row opens the part in the editor.
+| File type | Shows |
+|---|---|
+| **DbLib** (default) | The part table as seen in Altium. **Connection details** shows the linked files, paths and field mappings. |
+| **SchLib** | Symbols: description, pin count and the parts that use them. |
+| **PcbLib** | Footprints: pads, size, 3D model and the parts that use them. |
+| **Excel** | The whole Excel table, including hidden columns. |
+| **Missing** | Everything that is missing or wrong, in all files. |
+
+![Library tab, DbLib](docs/images/library_en.png)
+
+SchLib and PcbLib open with **All**, so every symbol or footprint is in one table. A footprint used in several
+categories shows all of them, and the **Status** column tells if the same name also exists in another file.
+
+![Library tab, all footprints](docs/images/library_pcb_en.png)
+
+- **Open file…** views a DbLib, SchLib, PcbLib, IntLib or Excel file from any other folder. It is not added to the library and not changed.
+- You can search, hide columns and reorder them by dragging; with **Columns → Change column order…** you can also change
+  the column order in the Excel file.
+- Double-clicking a part opens it in the editor; double-clicking a symbol or footprint opens it in the Designs tab.
+
+**Missing items** are coloured in the tables and listed under **Missing**:
+
+- **Red** (causes a problem in Altium): no symbol or footprint assigned, the assigned name is not in the library,
+  a library file was not found, or the part number is empty or repeated.
+- **Amber**: empty Excel columns.
+
+![Missing items](docs/images/issues_en.png)
 
 #### Edit Part
 
@@ -176,16 +225,26 @@ and a row is added to the Excel file. It warns if the same symbol, footprint or 
 
 ![History tab](docs/images/history_en.png)
 
-All operations performed (add, update, delete, category, transfer). **↶ Restore the state before this action**
-restores an operation from its backup. **Clear history…** deletes the history (and optionally the backups).
+All operations performed (add, update, delete, category, transfer) and **who performed them**, filterable by user.
+**↶ Restore the state before this action** restores an operation from its backup.
+**Clear history…** deletes the history (and optionally the backups).
+
+The user name is taken from the Windows session, so on shared systems such as VMware Horizon each person appears
+under their own account. The displayed name can be changed with **User → Change display name…**; the Windows account
+and computer name are always recorded as well.
+
+> Several people can use the same Admin folder, but there is no locking: if two people edit the same part at the
+> same time, the last one to save wins.
 
 ### Menus
 
 - **Category → New Category…**: Creates the Excel, DbLib, SchLib and PcbLib files for a new category.
 - **Category → Open library folder**: Opens the Admin folder in Windows Explorer.
+- **Category → Automatic transfer (admin → user)**: Turns the automatic transfer on or off.
 - **View → Theme**: Altium (default), Light, Dark, Navy, Graphite, Midnight Black, Forest, Beige, Ice Blue.
 - **View → Themed title bar**: When off, the standard Windows title bar is used.
 - **View → Dil / Language**: Türkçe / English.
+- **User → Change display name…**: The name written to the history.
 
 ### Backups and history
 
@@ -208,7 +267,7 @@ You do not need the library in this repository to use the application:
    Using its bundled empty SchLib/PcbLib templates, the application creates the category's Excel, DbLib, SchLib and PcbLib files.
    If you try to add a part while there are no categories, the application first offers to create one.
 3. Add parts with **Add Part from File**.
-4. Choose a **User folder** (e.g. `D:\MyLibrary\Lib_User`; it cannot be inside Admin) and press **⇨ Transfer to user folder**.
+4. Choose an empty **User folder** (e.g. `D:\MyLibrary\Lib_User`; it cannot be inside Admin) and press **⇨ Transfer to user folder**.
 5. Add the DbLibs in the User folder to Altium.
 
 ---
@@ -217,9 +276,9 @@ You do not need the library in this repository to use the application:
 
 ## Common situations
 
-**"These files are open in another program" warning (during transfer)**
-Altium is using the files in the User folder. Close Altium or remove the libraries from the Components panel,
-then transfer again. No file has been changed in this case.
+**The box says "Transfer pending … is open", or "These files are open in another program" is shown**
+Altium (or Excel) is using the files in the User folder. Close Altium or remove the libraries from the Components panel;
+the automatic transfer then runs by itself. No file has been changed in this case.
 
 **"Excel driver not found" warning**
 Microsoft Access Database Engine (64-bit) is not installed; see [Requirements](#en-requirements).
@@ -313,7 +372,8 @@ o sırada düzenlenemez. Bu yüzden:
 
 - Düzenlemeler **Admin** klasöründe yapılır. Admin klasöründeki dosyaları Altium'a **yükleme**.
 - Altium yalnızca **User** klasöründeki kopyayı kullanır.
-- Uygulamadaki **⇨ User klasörüne aktar** düğmesi Admin'deki kütüphane dosyalarını User'a kopyalar.
+- Uygulama açıkken Admin'de değişen dosyaları User'a **kendiliğinden** kopyalar.
+  **⇨ User klasörüne aktar** düğmesi aynı işi elle yapar.
 
 ---
 
@@ -362,6 +422,7 @@ Uygulama kurulum gerektirmez ve **yönetici izni istemez**.
    Değilse yolu yaz ya da **…** düğmesiyle seç. Seçtiğin yollar hatırlanır.
 6. **⇨ User klasörüne aktar** düğmesine bir kez bas. Depodaki DbLib dosyalarında kütüphanenin ilk
    oluşturulduğu bilgisayarın yolları yazılıdır; aktarım bu yolları senin User klasörüne göre düzeltir.
+   Bu ilk aktarımdan sonra değişiklikler otomatik aktarılır.
 
 ---
 
@@ -386,30 +447,77 @@ Uygulama kurulum gerektirmez ve **yönetici izni istemez**.
 ### Günlük çalışma düzeni
 
 1. Uygulamada parçaları ekle / düzenle / sil (Admin klasöründe çalışır, her işlemden önce yedek alır).
-2. Altium'u kapat ya da kullanılan kütüphaneleri Altium'dan kaldır.
-3. **⇨ User klasörüne aktar** düğmesine bas.
+2. Değişiklik 5-10 saniye içinde User klasörüne kendiliğinden aktarılır.
+3. Dosyayı Altium kullanıyorsa aktarım bekler. Altium'u kapat ya da kullanılan kütüphaneyi Altium'dan kaldır;
+   aktarım kendiliğinden yapılır.
 4. Altium'u aç; değişiklikler görünür. (Altium açık kaldıysa Components panelinde kütüphaneyi yenile.)
+
+### Otomatik aktarım
+
+Uygulama açıkken Admin klasörünü 5 saniyede bir kontrol eder ve yalnızca değişen dosyaları aktarır.
+Sekmelerin sağındaki kutu durumu gösterir:
+
+| Kutu | Anlamı |
+|---|---|
+| ✓ **Son aktarım: tarih saat** (yeşil) | User klasörü güncel. |
+| ⚠ **Aktarım var: …** (sarı) | Admin değişti ama dosyalar henüz aktarılmadı. Dosya başka bir programda açıksa adı yazar; ayrıntı için kutunun üzerine gel. |
+| ✗ (kırmızı) | User klasörü bulunamadı ya da kontrol edilemedi. |
+
+![Bekleyen aktarım](docs/images/auto_wait_tr.png)
+
+- Deneme yaparken durdurmak istersen **Kategori → Otomatik aktarım (admin → user)** işaretini kaldır.
+  Kutu, bekleyen aktarım olduğunu göstermeye devam eder.
+- User klasöründe doğrudan yapılan değişikliğin üzerine, aynı dosya Admin'de değiştiğinde yazılır. Düzenlemeyi hep Admin'de yap,
+  User klasöründe kendi dosyalarını tutma.
+- User klasöründeki `aktarim.json` son aktarımın durumunu tutar; silinmesi sorun olmaz.
 
 ### Aktarım neleri yapar?
 
 ![Aktarım onayı](docs/images/transfer_tr.png)
 
 - Admin'deki `*.xls` ve `*.DbLib` dosyalarını, ayrıca `Lib\` içindeki `*.SchLib` ve `*.PcbLib` dosyalarını User'a kopyalar.
-  Başlamadan önce kopyalanacak dosyaları ve üzerine yazılacak dosya sayısını gösterip onay ister.
+  Düğme, dosyaları listeleyip onay aldıktan sonra hepsini kopyalar; otomatik aktarım yalnızca değişenleri kopyalar.
 - DbLib içindeki tam yolları User klasörünü gösterecek şekilde düzeltir; böylece Altium hiçbir zaman Admin dosyalarını kilitlemez.
 - `Backup`, `History`, `Scripts` klasörlerini ve işlem geçmişini **kopyalamaz**.
-- User klasöründeki dosyalardan biri Altium'da açıksa (kilitliyse) bunu söyler ve **hiçbir dosyayı değiştirmez**; yarım kopya oluşmaz.
-- User'da olup Admin'de karşılığı olmayan dosyaları **silmez**, yalnızca listeler.
+- Üzerine yazılacak dosyalardan biri Altium'da açıksa (kilitliyse) bunu söyler ve **hiçbir dosyayı değiştirmez**.
+- **User, Admin ile aynı tutulur:** User'da olup Admin'de olmayan dosyalar kaldırılır. Kalıcı silinmez,
+  `Altium_Lib_Admin\Backup\<tarih>_user_fazla\` klasörüne taşınır. User klasöründe ilk seferde böyle dosyalar varsa
+  uygulama bunları listeler ve bir kez onay ister; sonrasında yeni fazla dosyalar kendiliğinden kaldırılır.
+  `History` klasörlerine, geçici dosyalara ve sistem dosyalarına dokunulmaz.
 
 ### Sekmeler
 
 #### Kütüphane
 
-![Kütüphane sekmesi](docs/images/library_tr.png)
+Kütüphane dosyalarının salt okunur görüntüleyicisi. Önce **dosya tipini**, sonra soldaki listeden dosyayı seç:
 
-Kategorideki parçaları tablo halinde gösterir (salt okunur). Arama, sembol ve footprint önizlemesi (2B / 3B).
-Kolonları gizleyebilir, sürükleyerek sıralayabilirsin; **Kolonlar → Kolon sırasını değiştir…** ile istersen
-Excel'deki kolon sırasını da değiştirebilirsin. Bir satıra çift tıklayınca parça düzenleme ekranında açılır.
+| Dosya tipi | Ne gösterir |
+|---|---|
+| **DbLib** (varsayılan) | Altium'da görünen parça tablosu. **Bağlantı ayrıntıları** bağlı dosyaları, yolları ve alan eşlemelerini gösterir. |
+| **SchLib** | Semboller: açıklama, pin sayısı ve kullanan parçalar. |
+| **PcbLib** | Footprint'ler: ped sayısı, boyut, 3D model ve kullanan parçalar. |
+| **Excel** | Gizli kolonlar dahil Excel tablosunun tamamı. |
+| **Eksikler** | Bütün dosyalardaki eksik ve hatalar. |
+
+![Kütüphane sekmesi, DbLib](docs/images/library_tr.png)
+
+SchLib ve PcbLib **Tümü** ile açılır; bütün semboller ya da footprint'ler tek tabloda görünür. Birden çok kategoride
+kullanılan footprint'te hepsi yazar; aynı ad başka bir dosyada da varsa **Durum** kolonunda belirtilir.
+
+![Kütüphane sekmesi, bütün footprint'ler](docs/images/library_pcb_tr.png)
+
+- **Dosya aç…** başka bir klasördeki DbLib, SchLib, PcbLib, IntLib ya da Excel dosyasını görüntüler. Dosya kütüphaneye eklenmez ve değiştirilmez.
+- Arama yapabilir, kolonları gizleyebilir, sürükleyerek sıralayabilirsin; **Kolonlar → Kolon sırasını değiştir…** ile istersen
+  Excel'deki kolon sırasını da değiştirebilirsin.
+- Parçaya çift tıklayınca düzenleme ekranında, sembol ya da footprint'e çift tıklayınca Tasarımlar sekmesinde açılır.
+
+**Eksikler** tablolarda renkli gösterilir ve **Eksikler** altında listelenir:
+
+- **Kırmızı** (Altium'da sorun çıkarır): sembol ya da footprint atanmamış, atanan ad kütüphanede yok,
+  kütüphane dosyası bulunamadı, parça numarası boş ya da tekrar ediyor.
+- **Sarı**: Excel'de boş kolonlar.
+
+![Eksikler](docs/images/issues_tr.png)
 
 #### Parça Düzenle
 
@@ -436,16 +544,25 @@ bir satır eklenir. Aynı sembol, footprint ya da parça başka bir kategoride z
 
 ![İşlem Geçmişi sekmesi](docs/images/history_tr.png)
 
-Yapılan tüm işlemler (ekleme, güncelleme, silme, kategori, aktarım). **↶ Bu işlemden önceki hale dön** ile işlem
-yedekten geri alınır. **Geçmişi temizle…** ile geçmiş (istersen yedekler de) silinir.
+Yapılan tüm işlemler (ekleme, güncelleme, silme, kategori, aktarım) ve **işlemi kimin yaptığı**; kullanıcıya göre filtrelenebilir.
+**↶ Bu işlemden önceki hale dön** ile işlem yedekten geri alınır.
+**Geçmişi temizle…** ile geçmiş (istersen yedekler de) silinir.
+
+Kullanıcı adı Windows oturumundan alınır; VMware Horizon gibi ortak sistemlerde herkes kendi hesabıyla görünür.
+Görünen ad **Kullanıcı → Görünen adı değiştir…** ile değiştirilebilir; Windows hesabı ve bilgisayar adı her zaman ayrıca kaydedilir.
+
+> Aynı Admin klasörünü birden fazla kişi kullanabilir ama kilitleme yoktur: iki kişi aynı parçayı aynı anda
+> düzenlerse son kaydedenin değişikliği geçerli olur.
 
 ### Menüler
 
 - **Kategori → Yeni Kategori…**: Yeni bir kategori için Excel, DbLib, SchLib ve PcbLib dosyalarını oluşturur.
 - **Kategori → Kütüphane klasörünü aç**: Admin klasörünü Windows Gezgini'nde açar.
+- **Kategori → Otomatik aktarım (admin → user)**: Otomatik aktarımı açar ya da kapatır.
 - **Görünüm → Tema**: Altium (varsayılan), Açık, Koyu, Lacivert, Grafit, Gece Siyahı, Orman, Bej, Buz Mavisi.
 - **Görünüm → Temaya uyan başlık çubuğu**: Kapalıyken Windows'un kendi başlık çubuğu kullanılır.
 - **Görünüm → Dil / Language**: Türkçe / English.
+- **Kullanıcı → Görünen adı değiştir…**: Geçmişe yazılacak ad.
 
 ### Yedekler ve geçmiş
 
@@ -468,7 +585,7 @@ Uygulamayı kullanmak için bu depodaki kütüphaneye ihtiyacın yok:
    Uygulama boş SchLib/PcbLib şablonlarıyla kategorinin Excel, DbLib, SchLib ve PcbLib dosyalarını oluşturur.
    Hiç kategori yokken parça eklemeye çalışırsan uygulama önce kategori oluşturmayı önerir.
 3. **Dosyadan Parça Ekle** ile parçaları ekle.
-4. **User klasörü** seç (örn. `D:\Kutuphanem\Lib_User`; Admin'in içinde olamaz) ve **⇨ User klasörüne aktar**.
+4. Boş bir **User klasörü** seç (örn. `D:\Kutuphanem\Lib_User`; Admin'in içinde olamaz) ve **⇨ User klasörüne aktar**.
 5. Altium'a User klasöründeki DbLib'leri ekle.
 
 ---
@@ -477,9 +594,9 @@ Uygulamayı kullanmak için bu depodaki kütüphaneye ihtiyacın yok:
 
 ## Sık karşılaşılan durumlar
 
-**"Şu dosyalar başka bir programda açık" uyarısı (aktarımda)**
-Altium User klasöründeki dosyaları kullanıyor. Altium'u kapat ya da kütüphaneleri Components panelinden kaldır,
-sonra tekrar aktar. Bu durumda hiçbir dosya değiştirilmemiştir.
+**Kutuda "Aktarım var … açık" yazıyor ya da "Şu dosyalar başka bir programda açık" uyarısı çıkıyor**
+Altium (ya da Excel) User klasöründeki dosyaları kullanıyor. Altium'u kapat ya da kütüphaneleri Components panelinden kaldır;
+otomatik aktarım kendiliğinden yapılır. Bu durumda hiçbir dosya değiştirilmemiştir.
 
 **"Excel sürücüsü bulunamadı" uyarısı**
 Microsoft Access Database Engine (64 bit) kurulu değil; [Gereksinimler](#tr-gereksinimler) bölümüne bak.
