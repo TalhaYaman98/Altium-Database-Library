@@ -39,6 +39,9 @@ Altium-Database-Library\
 │  ├─ Resistor.xls / Resistor.DbLib
 │  ├─ Capacitor.xls / Capacitor.DbLib
 │  ├─ Inductor.xls / Inductor.DbLib
+│  ├─ Diode.xls / Diode.DbLib
+│  ├─ Transistor.xls / Transistor.DbLib
+│  ├─ IC.xls / IC.DbLib
 │  ├─ Microcontrollers.xls / Microcontrollers.DbLib
 │  ├─ Lib\                      ← One SchLib and one PcbLib per category
 │  ├─ Backup\                   ← Automatic backups taken by the application
@@ -113,7 +116,7 @@ The application needs no installer and **does not require administrator rights**
 
 1. In Altium open the **Components** panel → **☰** menu at the top right → **File-based Libraries Preferences…**
 2. On the **Installed** tab choose **Install… → Install from file…**
-3. Select the `.DbLib` files in the **`Altium_Lib_User`** folder (Resistor, Capacitor, Inductor, Microcontrollers…).
+3. Select the `.DbLib` files in the **`Altium_Lib_User`** folder (Resistor, Capacitor, Inductor, Diode, Transistor, IC, Microcontrollers).
 4. The parts appear in the Components panel under the category names; drag a part onto the schematic.
    The symbol, footprint, 3D model and the Excel parameters (Description, Volt, JlcPcb…) come with the part.
 
@@ -207,6 +210,27 @@ categories shows all of them, and the **Status** column tells if the same name a
 Changes the Excel data, schematic symbol and footprint of the selected part. Create new parts, duplicate and
 delete parts. **Add, delete and rename Excel columns**.
 
+The symbol and footprint names can be anything you like. When the part is saved, the footprint link stored inside the
+symbol (SchLib) is set to the chosen footprint, so the names also match when the SchLib is opened directly in Altium.
+
+**Adding a 3D model (STEP) to a footprint**
+
+![3D model window](docs/images/model3d_en.png)
+
+If the footprint has no 3D model, **Add 3D model…** in the *Footprint* section adds one from a `.step` / `.stp` file.
+For a footprint that already has a model the button is **Edit 3D model…**; use it to move, replace or remove the model.
+
+1. Choose the file with **Choose STEP file…**. The model is placed on the pads automatically.
+2. Check it in the preview. If needed, correct the rotation and offset by hand.
+3. Press **Save**. A backup is taken, the model is written to the PcbLib and the operation appears in the history as **3D Model**.
+
+> Always check the pin 1 direction: on parts whose two ends look the same (QFP, SOIC, 0805…) a model that is turned by
+> 180° cannot be detected automatically.
+
+- If other parts use the same footprint, the application lists them and asks first; the model changes for all of them.
+- For a new part, or a footprint just taken from a file, the button is **Apply**: the model is written together with the part
+  when you press **Save** in the Edit Part tab.
+
 #### Designs
 
 ![Designs tab](docs/images/designs_en.png)
@@ -220,12 +244,13 @@ The symbols and footprints in the category library, and which parts use each of 
 Adds parts from files downloaded from sites such as SnapEDA / Ultra Librarian (`.IntLib`, `.SchLib`, `.PcbLib`, `.zip`).
 The symbol and footprint are not kept as separate files; they are **merged into the selected category's library**
 and a row is added to the Excel file. It warns if the same symbol, footprint or part already exists in another category.
+You can change the symbol and footprint names before saving. **Clear** empties the file list and the whole form on the right.
 
 #### History
 
 ![History tab](docs/images/history_en.png)
 
-All operations performed (add, update, delete, category, transfer) and **who performed them**, filterable by user.
+All operations performed (add, update, delete, 3D model, category, transfer) and **who performed them**, filterable by action, category and user.
 **↶ Restore the state before this action** restores an operation from its backup.
 **Clear history…** deletes the history (and optionally the backups).
 
@@ -286,6 +311,10 @@ Microsoft Access Database Engine (64-bit) is not installed; see [Requirements](#
 **I moved the library folder somewhere else**
 Update the Admin / User paths in the application and press **⇨ Transfer to user folder** once. Then re-add the
 DbLibs from the new location in Altium.
+
+**I added a 3D model but Altium does not show it**
+Check that the operation is in the **History** tab as **3D Model** and that the box on the right says **Last transfer**.
+Then refresh the library in Altium. Footprints already placed on a PCB must be updated from the library separately.
 
 **A category appears twice in Altium (`Category$` and `Category`)**
 This is caused by an extra defined name the ACE driver adds to the Excel file. The application removes it
@@ -358,6 +387,9 @@ Altium-Database-Library\
 │  ├─ Resistor.xls / Resistor.DbLib
 │  ├─ Capacitor.xls / Capacitor.DbLib
 │  ├─ Inductor.xls / Inductor.DbLib
+│  ├─ Diode.xls / Diode.DbLib
+│  ├─ Transistor.xls / Transistor.DbLib
+│  ├─ IC.xls / IC.DbLib
 │  ├─ Microcontrollers.xls / Microcontrollers.DbLib
 │  ├─ Lib\                      ← Kategori başına bir SchLib ve bir PcbLib
 │  ├─ Backup\                   ← Uygulamanın aldığı otomatik yedekler
@@ -432,7 +464,7 @@ Uygulama kurulum gerektirmez ve **yönetici izni istemez**.
 
 1. Altium'da **Components** panelini aç → sağ üstteki **☰** menüsü → **File-based Libraries Preferences…**
 2. **Installed** sekmesinde **Install… → Install from file…**
-3. **`Altium_Lib_User`** klasöründeki `.DbLib` dosyalarını seç (Resistor, Capacitor, Inductor, Microcontrollers…).
+3. **`Altium_Lib_User`** klasöründeki `.DbLib` dosyalarını seç (Resistor, Capacitor, Inductor, Diode, Transistor, IC, Microcontrollers).
 4. Parçalar Components panelinde kategori adlarıyla görünür; parçayı şematiğe sürükle.
    Sembol, footprint, 3B model ve Excel'deki parametreler (Description, Volt, JlcPcb…) parçayla birlikte gelir.
 
@@ -526,6 +558,27 @@ kullanılan footprint'te hepsi yazar; aynı ad başka bir dosyada da varsa **Dur
 Seçili parçanın Excel bilgilerini, şematik sembolünü ve footprint'ini değiştirir. Yeni parça oluşturma,
 parça kopyalama ve silme. Excel'e **kolon ekleme, silme, yeniden adlandırma**.
 
+Sembol ve footprint adlarını dilediğin gibi yazabilirsin. Parça kaydedilirken sembolün içindeki (SchLib) footprint bağlantısı
+seçilen footprint'e göre ayarlanır; SchLib doğrudan Altium'da açıldığında da adlar eşleşir.
+
+**Footprint'e 3D model (STEP) ekleme**
+
+![3D model penceresi](docs/images/model3d_tr.png)
+
+Footprint'in 3D modeli yoksa *Footprint* bölümündeki **3D model ekle…** ile `.step` / `.stp` dosyasından eklenir.
+Modeli olan footprint'te düğme **3D modeli düzenle…** olur; modelin yerini düzeltmek, değiştirmek ya da kaldırmak için kullanılır.
+
+1. **STEP dosyası seç…** ile dosyayı seç. Model pedlere otomatik yerleştirilir.
+2. Önizlemede kontrol et. Gerekirse dönüşü ve kaydırmayı elle düzelt.
+3. **Kaydet**'e bas. Yedek alınır, model PcbLib'e yazılır ve işlem geçmişte **3D Model** adıyla görünür.
+
+> Pin 1 yönünü mutlaka kontrol et: iki ucu aynı görünen parçalarda (QFP, SOIC, 0805…) modelin 180° ters durduğu
+> otomatik anlaşılamaz.
+
+- Aynı footprint'i başka parçalar da kullanıyorsa uygulama bunları listeleyip önce sorar; model hepsinde değişir.
+- Yeni parçada ya da dosyadan yeni alınan footprint'te düğme **Uygula** olur: model, Parça Düzenle sekmesinde
+  **Kaydet**'e basınca parçayla birlikte yazılır.
+
 #### Tasarımlar
 
 ![Tasarımlar sekmesi](docs/images/designs_tr.png)
@@ -539,12 +592,13 @@ Kategori kütüphanesindeki semboller ve footprint'ler; hangilerinin hangi parç
 SnapEDA / Ultra Librarian vb. sitelerden indirilen dosyalardan (`.IntLib`, `.SchLib`, `.PcbLib`, `.zip`) parça ekler.
 Sembol ve footprint ayrı dosyalar olarak tutulmaz; seçilen **kategorinin kütüphanesine birleştirilir** ve Excel'e
 bir satır eklenir. Aynı sembol, footprint ya da parça başka bir kategoride zaten varsa uyarır.
+Kaydetmeden önce sembol ve footprint adlarını değiştirebilirsin. **Temizle** dosya listesini ve sağdaki formun tamamını boşaltır.
 
 #### İşlem Geçmişi
 
 ![İşlem Geçmişi sekmesi](docs/images/history_tr.png)
 
-Yapılan tüm işlemler (ekleme, güncelleme, silme, kategori, aktarım) ve **işlemi kimin yaptığı**; kullanıcıya göre filtrelenebilir.
+Yapılan tüm işlemler (ekleme, güncelleme, silme, 3D model, kategori, aktarım) ve **işlemi kimin yaptığı**; işleme, kategoriye ve kullanıcıya göre filtrelenebilir.
 **↶ Bu işlemden önceki hale dön** ile işlem yedekten geri alınır.
 **Geçmişi temizle…** ile geçmiş (istersen yedekler de) silinir.
 
@@ -604,6 +658,10 @@ Microsoft Access Database Engine (64 bit) kurulu değil; [Gereksinimler](#tr-ger
 **Kütüphane klasörünü başka bir yere taşıdım**
 Uygulamada Admin / User yollarını güncelle ve bir kez **⇨ User klasörüne aktar**'a bas. Sonra Altium'da
 DbLib'leri yeni yerden yeniden ekle.
+
+**3D model ekledim ama Altium'da görünmüyor**
+İşlemin **İşlem Geçmişi** sekmesinde **3D Model** adıyla yer aldığını ve sağdaki kutuda **Son aktarım** yazdığını kontrol et.
+Sonra Altium'da kütüphaneyi yenile. PCB'ye önceden yerleştirilmiş footprint'leri ayrıca kütüphaneden güncellemek gerekir.
 
 **Altium'da bir kategori iki kez görünüyor (`Kategori$` ve `Kategori`)**
 Excel'e ACE sürücüsünün eklediği fazladan bir tanımlı addan kaynaklanır. Uygulama bu adı kategori oluştururken,

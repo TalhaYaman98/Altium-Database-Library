@@ -1,0 +1,42 @@
+[OutputDatabaseLinkFile]
+Version=1.1
+[DatabaseLinks]
+ConnectionString=Provider=MICROSOFT.ACE.OLEDB.12.0;Data Source=D:\AltiumLibrary\Altium_Lib_Admin\Transistor.xls;Extended Properties="Excel 8.0;HDR=Yes;IMEX=1"
+AddMode=3
+RemoveMode=1
+UpdateMode=2
+ViewMode=0
+LeftQuote=[
+RightQuote=]
+QuoteTableNames=1
+UseTableSchemaName=0
+DefaultColumnType=VARCHAR(255)
+LibraryDatabaseType=Microsoft Excel
+LibraryDatabasePath=Transistor.xls
+DatabasePathRelative=1
+TopPanelCollapsed=0
+LibrarySearchPath=D:\AltiumLibrary\Altium_Lib_Admin\Lib
+OrcadMultiValueDelimiter=,
+SearchSubDirectories=1
+SchemaName=
+LastFocusedTable=Transistor$
+[Table1]
+SchemaName=
+TableName=Transistor$
+Enabled=True
+UserWhere=0
+UserWhereText=[PartNumber] = '{PartNumber}'
+[FieldMap1]
+Options=FieldName=Transistor$.PartNumber|TableNameOnly=Transistor$|FieldNameOnly=PartNumber|FieldType=0|ParameterName=PartNumber|VisibleOnAdd=False|AddMode=0|RemoveMode=0|UpdateMode=0
+[FieldMap2]
+Options=FieldName=Transistor$.LibraryRef|TableNameOnly=Transistor$|FieldNameOnly=LibraryRef|FieldType=1|ParameterName=[Library Ref]|VisibleOnAdd=False|AddMode=0|RemoveMode=0|UpdateMode=0
+[FieldMap3]
+Options=FieldName=Transistor$.LibraryPath|TableNameOnly=Transistor$|FieldNameOnly=LibraryPath|FieldType=1|ParameterName=[Library Path]|VisibleOnAdd=False|AddMode=0|RemoveMode=0|UpdateMode=0
+[FieldMap4]
+Options=FieldName=Transistor$.FootprintRef|TableNameOnly=Transistor$|FieldNameOnly=FootprintRef|FieldType=1|ParameterName=[Footprint Ref]|VisibleOnAdd=False|AddMode=0|RemoveMode=0|UpdateMode=0
+[FieldMap5]
+Options=FieldName=Transistor$.FootprintPath|TableNameOnly=Transistor$|FieldNameOnly=FootprintPath|FieldType=1|ParameterName=[Footprint Path]|VisibleOnAdd=False|AddMode=0|RemoveMode=0|UpdateMode=0
+[FieldMap6]
+Options=FieldName=Transistor$.Description|TableNameOnly=Transistor$|FieldNameOnly=Description|FieldType=1|ParameterName=[Description]|VisibleOnAdd=False|AddMode=0|RemoveMode=0|UpdateMode=0
+[FieldMap7]
+Options=FieldName=Transistor$.Comment|TableNameOnly=Transistor$|FieldNameOnly=Comment|FieldType=1|ParameterName=Comment|VisibleOnAdd=True|AddMode=0|RemoveMode=0|UpdateMode=0
